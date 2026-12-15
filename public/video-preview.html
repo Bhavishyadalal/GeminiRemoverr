@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Gemini Remover — Video Workspace</title>
+  <title>Gemini 视频水印本地处理 MVP</title>
   <style>
     :root {
       color-scheme: light;
@@ -491,92 +491,65 @@
       .actions .primary, .actions .download-link { grid-column: auto; }
       dl div { grid-template-columns: 100px minmax(0, 1fr); }
     }
-  
-/* Gemini Remover — Video Workspace / Cinematic Noir */
-:root{color-scheme:dark;--bg:#08090b;--panel:#111216;--panel-2:#17181e;--text:#f4f1fa;--text-muted:#a7a2b1;--border:rgba(255,255,255,.09);--border-hover:rgba(196,166,255,.45);--primary:#b99aef;--primary-hover:#c9b5f5;--accent:#b99aef;--accent-hover:#c9b5f5;--danger:#fb7185;--warn:#fbbf24;--success:#a78bfa}
-body{background:#08090b!important;color:#f4f1fa!important}
-h1{color:#f8f6fc!important;font-weight:850!important;letter-spacing:-.045em!important}
-header p,.muted{color:#a7a2b1!important}
-.panel{background:#111216!important;border-color:rgba(255,255,255,.09)!important;box-shadow:0 18px 50px rgba(0,0,0,.28)}
-.panel-head,.compare-controls,.note{background:#17181e!important;border-color:rgba(255,255,255,.09)!important;color:#eeeaf5!important}
-button,.download-link{background:#17181e;color:#eeeaf5;border-color:rgba(255,255,255,.1);font-weight:700}
-button:hover:not(:disabled),.download-link:hover:not([aria-disabled="true"]){background:#22212a;border-color:rgba(196,166,255,.35)}
-.primary{background:#b99aef!important;color:#100d16!important}.primary:hover:not(:disabled){background:#c9b5f5!important}
-.actions .download-link{background:#b99aef!important;color:#100d16!important}
-.compare-player{background:#08090b}.compare-pane{background:#090a0d}.empty{background:#111216;color:#a7a2b1}
-.dropzone{background:#111216;border-color:rgba(196,166,255,.3);color:#f4f1fa}
-.dropzone:hover,.dropzone[data-dragging="true"]{background:#17151f;border-color:#b99aef}
-.dropzone strong{color:#f4f1fa}.dropzone .muted{color:#a7a2b1}
-.auto-summary,.status{background:#17181e;border-color:rgba(255,255,255,.08);color:#a7a2b1}
-input[type="number"],select{background:#111216;color:#f4f1fa;border-color:rgba(255,255,255,.12)}
-input[type="range"]{background:#33313c}
-input[type="range"]::-webkit-slider-thumb{background:#b99aef}
-dl div{border-color:rgba(255,255,255,.08)}dt{color:#a7a2b1}dd{color:#f4f1fa}
-.batch-item{background:#1b1c23;color:#ddd7e8}
-.status[data-tone="success"]{background:rgba(167,139,250,.1);border-color:rgba(167,139,250,.35);color:#c4b5fd}
-.status[data-tone="warn"]{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.3);color:#fcd34d}
-.status[data-tone="error"]{background:rgba(251,113,133,.08);border-color:rgba(251,113,133,.3);color:#fda4af}
-@media(max-width:767px){.shell{width:min(100% - 24px,1360px);padding:20px 0 28px}header{gap:12px;flex-wrap:wrap}.layout{gap:16px}.panel-head{padding:14px 16px}.controls{padding:16px}}
-
   </style>
 </head>
 <body>
   <div class="shell">
     <header>
       <div>
-        <h1>Video workspace</h1>
-        <p>WebCodecs + Mediabunny · Video is decoded, processed frame by frame, and exported locally in your browser.</p>
+        <h1>Gemini 视频水印本地处理 MVP</h1>
+        <p>WebCodecs + Mediabunny，文件只在浏览器内解码、逐帧处理、重新封装 MP4。</p>
       </div>
-      <p>Local-first video processing · Audio is preserved when the source codec is supported.</p>
+      <p>当前范围：右下角 72px Gemini/Veo 风格水印；视频轨重编码，兼容音频轨自动透传。</p>
     </header>
 
     <main class="layout">
-      <section class="workspace" aria-label="Video comparison">
+      <section class="workspace" aria-label="视频对比">
         <div class="panel">
-          <div class="panel-head"><span>Before / after</span><span id="progressText">Waiting for video</span></div>
+          <div class="panel-head"><span>Before / After 对比</span><span id="progressText">等待视频</span></div>
           <div id="comparePlayer" class="compare-player">
             <div class="compare-pane">
               <video id="originalVideo" playsinline preload="metadata"></video>
               <span class="badge">Before</span>
-              <div id="originalEmpty" class="empty">Choose or drop an image or video</div>
+              <div id="originalEmpty" class="empty">选择或拖入图片 / 视频</div>
             </div>
             <div class="compare-pane">
               <video id="processedVideo" playsinline preload="metadata" muted></video>
               <span id="afterBadge" class="badge" hidden>After</span>
-              <div id="processedEmpty" class="empty">The cleaned result will appear here after export</div>
+              <div id="processedEmpty" class="empty">导出完成后显示右侧对比</div>
             </div>
           </div>
           <div class="compare-controls">
-            <button id="playPauseBtn" class="play-toggle" type="button" data-playing="false" aria-label="Play" disabled></button>
-            <input id="scrubber" type="range" min="0" max="1000" value="0" aria-label="Playback progress" disabled>
+            <button id="playPauseBtn" class="play-toggle" type="button" data-playing="false" aria-label="播放" disabled></button>
+            <input id="scrubber" type="range" min="0" max="1000" value="0" aria-label="播放进度" disabled>
             <span id="timeLabel" class="time-label">0:00</span>
           </div>
         </div>
       </section>
 
-      <aside class="side" aria-label="Processing settings">
+      <aside class="side" aria-label="处理设置">
         <div id="dropzone" class="dropzone" data-dragging="false" role="button" tabindex="0">
-          <strong>Choose files</strong>
-          <span class="muted">Videos are processed here. Images open in the image workspace. Short 1080p MP4 clips are recommended.</span>
+          <strong>选择文件</strong>
+          <span class="muted">视频会在本页处理，图片会回到单图对比页。10 秒 1080p MP4 样例最适合当前 MVP。</span>
           <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,video/*" multiple hidden>
         </div>
-        <div id="batchQueue" class="batch-queue" aria-label="Batch queue" hidden></div>
+        <div id="batchQueue" class="batch-queue" aria-label="批量队列" hidden></div>
 
         <div class="panel">
-          <div class="panel-head">Automatic processing</div>
+          <div class="panel-head">自动处理</div>
           <div class="controls">
             <div id="autoPresetSummary" class="auto-summary">
-              <strong>AI Automatic processing</strong>
-              <span>Select a video to detect the visible mark and clean it with the local processing engine.</span>
+              <strong>AI 自动处理</strong>
+              <span>选择视频后自动检测水印，导出时使用本地 AI 模型清理。</span>
             </div>
             <div class="progress" aria-label="处理进度"><span id="progressBar"></span></div>
             <div id="status" class="status" data-tone="info"></div>
             <div class="actions">
-              <button id="detectBtn" type="button">Detect mark</button>
-              <button id="resetBtn" type="button">Reset</button>
-              <button id="cancelBtn" type="button" disabled>Cancel</button>
-              <button id="processBtn" class="primary" type="button">Process and export</button>
-              <a id="downloadBtn" class="download-link" aria-disabled="true">Download result</a>
+              <button id="detectBtn" type="button">检测水印</button>
+              <button id="resetBtn" type="button">重置</button>
+              <button id="cancelBtn" type="button" disabled>停止处理</button>
+              <button id="processBtn" class="primary" type="button">自动导出无水印视频</button>
+              <a id="downloadBtn" class="download-link" aria-disabled="true">下载结果</a>
             </div>
             <div class="internal-controls" hidden>
               <span id="alphaGainValue">1.00</span>
@@ -584,18 +557,18 @@ dl div{border-color:rgba(255,255,255,.08)}dt{color:#a7a2b1}dd{color:#f4f1fa}
               <input id="adaptiveAlpha" type="checkbox">
               <input id="highQualityCleanup" type="checkbox">
               <select id="denoiseBackend">
-                <option value="none">Off</option>
-                <option value="canvas-edge-denoise">Canvas edge denoise</option>
-                <option value="canvas-edge-band-denoise">Canvas edge-band denoise</option>
-                <option value="canvas-edge-core-denoise">Canvas edge-core denoise</option>
-                <option value="canvas-footprint-polish">Canvas footprint polish</option>
-                <option value="canvas-temporal-delta-stabilize">Temporal delta stabilization</option>
-                <option value="canvas-temporal-match-delta-stabilize">Matched temporal stabilization</option>
-                <option value="canvas-temporal-stabilize">Temporal stabilization</option>
-                <option value="canvas-texture-repair">Texture repair</option>
+                <option value="none">关闭</option>
+                <option value="canvas-edge-denoise">Canvas 边缘去噪</option>
+                <option value="canvas-edge-band-denoise">Canvas 边缘带去噪</option>
+                <option value="canvas-edge-core-denoise">Canvas 边缘核心去噪</option>
+                <option value="canvas-footprint-polish">Canvas 足迹抛光</option>
+                <option value="canvas-temporal-delta-stabilize">Canvas 时序 Delta 稳定</option>
+                <option value="canvas-temporal-match-delta-stabilize">Canvas 匹配 Delta 稳定</option>
+                <option value="canvas-temporal-stabilize">Canvas 时序稳定</option>
+                <option value="canvas-texture-repair">Canvas 纹理回填</option>
                 <option value="allenk-fdncnn-browser-spike">AI FDnCNN ONNX</option>
               </select>
-              <button id="relocatedReviewPresetBtn" type="button">Relocated-anchor review preset</button>
+              <button id="relocatedReviewPresetBtn" type="button">迁移锚点复核预设</button>
               <span id="edgeDenoiseStrengthValue">0.25</span>
               <input id="edgeDenoiseStrength" type="range" min="0" max="1" step="0.05">
               <span id="residualCleanupValue">1.50</span>
@@ -605,16 +578,16 @@ dl div{border-color:rgba(255,255,255,.08)}dt{color:#a7a2b1}dd{color:#f4f1fa}
               <input id="allowLowConfidence" type="checkbox">
             </div>
           </div>
-          <div class="note">Export re-encodes the video and passes through the original audio when its codec is supported by MP4.</div>
+          <div class="note">导出会重新编码视频轨，并在 MP4 支持原音频编码时透传音频轨。</div>
         </div>
 
         <div class="panel">
-          <div class="panel-head">Video details</div>
+          <div class="panel-head">视频信息</div>
           <div id="metadata"></div>
         </div>
 
         <div class="panel">
-          <div class="panel-head">Detection results</div>
+          <div class="panel-head">检测结果</div>
           <div id="detection"></div>
         </div>
       </aside>
